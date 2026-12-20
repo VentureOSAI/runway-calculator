@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pitch Deck Scorer | VentureOS AI Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --white: #ffffff;
+    --off-white: #f8f6f2;
+    --light: #f0ede8;
+    --border: #e2ddd8;
+    --text: #1a1a1a;
+    --text-muted: #6b6560;
+    --text-light: #9c9691;
+    --accent: #1a56db;
+    --accent-dark: #1344b8;
+    --accent-light: #eef3ff;
+    --green: #0a7c4e;
+    --green-bg: #edfaf3;
+    --green-border: #b6e8d3;
+    --amber: #92620a;
+    --amber-bg: #fef9ee;
+    --amber-border: #f0d898;
+    --red: #c41d3d;
+    --red-bg: #fff0f3;
+    --red-border: #f5b8c4;
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--off-white);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; }
+  .logo span { color: var(--text-muted); font-weight: 500; }
+
+  .topbar-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .hero {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    padding: 6px 16px;
+    background: var(--accent-light);
+    border-radius: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 800;
+    font-size: clamp(32px, 5.5vw, 56px);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p { font-size: 17px; color: var(--text-muted); max-width: 540px; margin: 0 auto; line-height: 1.7; }
+
+  .main { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Instructions */
+  .info-strip {
+    background: var(--accent-light);
+    border: 1px solid #c7d9f8;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: var(--accent-dark);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .info-strip strong { font-weight: 700; }
+
+  /* Slides card */
+  .slides-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 580px) { .slides-card { padding: 20px; } }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .slides-list { display: grid; gap: 16px; margin-bottom: 28px; }
+
+  .slide-item { display: grid; gap: 6px; }
+
+  /* The slide's name is what the scorer marks this row against, so it is
+     a label and not a placeholder: a placeholder disappears the moment
+     somebody types, taking the only statement of the order with it. */
+  .slide-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .slide-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  @media (max-width: 580px) {
+    .slide-row { grid-template-columns: 1fr; }
+    .slide-row .oneliner { display: none; }
+  }
+
+  .slide-num {
+    width: 28px;
+    height: 28px;
+    background: var(--light);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .slide-input {
+    background: var(--off-white);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 14px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+
+  .slide-input:focus {
+    border-color: var(--accent);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(26,86,219,0.08);
+  }
+
+  .slide-input::placeholder { color: var(--text-light); }
+
+  .score-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 17px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(26,86,219,0.25);
+  }
+
+  .score-btn:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,86,219,0.3); }
+  .score-btn:active { transform: translateY(0); }
+
+  /* Results */
+  .results-panel { display: none; animation: fadeUp 0.45s cubic-bezier(0.2,0,0,1); }
+  .results-panel.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Overall score */
+  .overall-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (max-width: 560px) { .overall-card { grid-template-columns: 1fr; } }
+
+  .score-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 3px solid;
+  }
+
+  .score-ring.green { border-color: var(--green); background: var(--green-bg); }
+  .score-ring.amber { border-color: var(--amber); background: var(--amber-bg); }
+  .score-ring.red { border-color: var(--red); background: var(--red-bg); }
+
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  .score-num.green { color: var(--green); }
+  .score-num.amber { color: var(--amber); }
+  .score-num.red { color: var(--red); }
+
+  .score-denom { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  .overall-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .overall-info p { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+  /* Individual slide results */
+  .slides-results { display: grid; gap: 10px; }
+
+  .slide-result {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    border-radius: 0 10px 10px 0;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .slide-result.green { border-left-color: var(--green); }
+  .slide-result.amber { border-left-color: var(--amber); }
+  .slide-result.red { border-left-color: var(--red); }
+
+  .slide-result-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .slide-result-feedback {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .slide-badge {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 22px;
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .slide-badge.green { color: var(--green); }
+  .slide-badge.amber { color: var(--amber); }
+  .slide-badge.red { color: var(--red); }
+
+  .footer {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  .footer-brand { font-size: 13px; color: var(--text-muted); }
+  .footer-brand strong { color: var(--accent); font-weight: 700; }
+
+  .footer-link { font-size: 13px; font-weight: 600; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+  .footer-link:hover { color: var(--accent); }
+
+  .built-by { font-size: 11px; color: var(--text-light); text-align: center; padding: 16px 24px 32px; max-width: 780px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="https://ventureosai.com" class="logo" target="_blank">
+    <span class="logo-dot"></span>
+    VentureOS AI <span>/ Tools</span>
+  </a>
+  <div class="topbar-badge">✓ Free — No Login Required</div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">📊 Pitch Deck Slide Scorer</div>
+  <h1>Would a VC fund you<br/>based on your <em>pitch deck?</em></h1>
+  <p>Enter your 10 slide titles and one-liners. Get an investor-readiness score for each — plus exactly what to fix before your next meeting.</p>
+</div>
+
+<div class="main">
+  <div class="info-strip">
+    💡 <div><strong>How it works:</strong> These are the ten slides investors expect, in the order they expect them, and each row is marked against the slide it names. Put your deck in this order first &mdash; if your slide 4 is not your market size, the score will not mean what you think it does. Fill in each slide's title on the left and a one-line description of its content on the right. The more specific your one-liner, the more accurate your score.</div>
+  </div>
+
+  <div class="slides-card">
+    <div class="section-title">Your 10 Slides — Title & One-liner</div>
+    <div class="slides-list" id="slides-list"></div>
+    <button class="score-btn" onclick="scoreDeck()">Score My Pitch Deck →</button>
+  </div>
+
+  <div class="results-panel" id="results-panel">
+    <div class="overall-card">
+      <div class="score-ring" id="score-ring">
+        <div class="score-num" id="overall-score">—</div>
+        <div class="score-denom">/ 100</div>
+      </div>
+      <div class="overall-info">
+        <h3 id="overall-label">—</h3>
+        <p id="overall-desc">—</p>
+      </div>
+    </div>
+    <div class="slides-results" id="slides-results"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-brand">Powered by <strong>VentureOS AI</strong> · Built by Sceamdo</div>
+  <a href="https://ventureosai.com" class="footer-link" target="_blank">ventureosai.com →</a>
+</div>
+<div class="built-by">Mohammad Bukkar | Economic Systems Architect & Founder — Sceamdo · VentureOS AI · Bukkar Ltd</div>
+
+<script>
+const SLIDES = [
+  { name: 'Cover / Title', titleHint: 'e.g. "Acme — AI CRM for SMBs"', lineHint: 'e.g. "We automate CRM data entry for small businesses"' },
+  { name: 'Problem', titleHint: 'e.g. "The $50k Problem"', lineHint: 'e.g. "SMBs lose $50k/yr to manual CRM data entry"' },
+  { name: 'Solution', titleHint: 'e.g. "Acme Auto-fills Everything"', lineHint: 'e.g. "AI syncs CRM from email & calendar — zero manual input"' },
+  { name: 'Market Size', titleHint: 'e.g. "$12B Market Opportunity"', lineHint: 'e.g. "$12B TAM, $2.4B SAM, targeting $240M SOM"' },
+  { name: 'Product / Demo', titleHint: 'e.g. "Live Product, 3-Click Setup"', lineHint: 'e.g. "94% retention, 3-click onboarding, live since Jan 2024"' },
+  { name: 'Business Model', titleHint: 'e.g. "$49/mo SaaS"', lineHint: 'e.g. "$49/mo subscription, 80% gross margin, land & expand"' },
+  { name: 'Traction', titleHint: 'e.g. "$24k MRR, 3x in 6 months"', lineHint: 'e.g. "45 clients, $24k MRR, tripled revenue in 6 months"' },
+  { name: 'Team', titleHint: 'e.g. "Ex-Salesforce CPO + 2x Founder"', lineHint: 'e.g. "CPO from Salesforce + founder with 2 previous exits"' },
+  { name: 'Financials', titleHint: 'e.g. "Break-even in 14 Months"', lineHint: 'e.g. "Break-even month 14, $1.2M ARR by year 2"' },
+  { name: 'The Ask', titleHint: 'e.g. "Raising $800k SAFE"', lineHint: 'e.g. "$800k SAFE at $4M cap, funds us to $1M ARR"' }
+];
+
+const FEEDBACK = [
+  { high: "Strong opener. Clear identity and value prop at a glance.", mid: "Your cover is generic. Add what you do and for whom in 8 words or fewer.", low: "Investors judge in 3 seconds. State what you do, who you serve, and hint at scale." },
+  { high: "Pain is quantified and felt. Investors will lean in.", mid: "You've identified a problem but haven't made it hurt. Add a specific dollar or time cost.", low: "No investor funds a vague problem. Give a specific, measurable consequence of this problem going unsolved." },
+  { high: "Solution is crisp, differentiated, and directly answers the problem.", mid: "Your solution is described but not differentiated. Why can't they use an obvious alternative?", low: "One sentence: what does your product do, for whom, and what specific outcome does it produce?" },
+  { high: "TAM/SAM/SOM breakdown shows market sophistication. Credible.", mid: "Market size is stated but methodology is unclear. Add a bottom-up calculation or credible source.", low: "Investors need TAM/SAM/SOM with methodology — not just 'the market is huge'." },
+  { high: "Product reality is clear. Retention or engagement signal is a strong green flag.", mid: "Good product description but missing a proof point. Add retention, NPS, or activation rate.", low: "Show what happens when someone uses it. Metrics beat features every time." },
+  { high: "Revenue model, unit economics, and expansion path all signalled. Strong.", mid: "Business model is mentioned but unit economics are missing. Add gross margin and path to scale.", low: "How do you make money, how much per customer, and does it scale? This slide must answer all three." },
+  { high: "Investor-grade traction. Numbers, growth rate, and timeline all present.", mid: "You have traction but it's undersold. Add a month-over-month growth rate and timeline context.", low: "Every metric needs time context — '$24k MRR, 3x in 6 months'. Absolute numbers without growth mean nothing." },
+  { high: "Team slide signals domain authority and relevant track record.", mid: "Team is introduced but the 'why you?' case isn't made. Connect each founder's background to this market.", low: "Investors bet on teams. Show relevant expertise, domain credibility, and evidence you can do hard things." },
+  { high: "Shows path to profitability, key assumptions, and revenue trajectory.", mid: "Financials present but assumptions need clarity. What's driving your revenue projections?", low: "Show: 3-year revenue projections, key drivers, break-even point, and burn rate. Show the math, not just conclusions." },
+  { high: "Specific, purposeful ask with clear milestones. Clean close.", mid: "You've stated an amount but not what it achieves. Tie the raise to specific milestones.", low: "State: amount, instrument (SAFE/equity), use of funds breakdown, and the milestone it funds you to." }
+];
+
+// Build slide rows
+const list = document.getElementById('slides-list');
+SLIDES.forEach((s, i) => {
+  list.innerHTML += `
+    <div class="slide-item">
+      <label class="slide-label" for="t${i}"><span class="slide-num">${i + 1}</span> ${s.name}</label>
+      <div class="slide-row">
+        <input class="slide-input" id="t${i}" placeholder="${s.titleHint}" type="text"/>
+        <input class="slide-input oneliner" id="l${i}" placeholder="${s.lineHint}" type="text"/>
+      </div>
+    </div>`;
+});
+
+function scoreSlide(i) {
+  const t = document.getElementById(`t${i}`).value;
+  const l = document.getElementById(`l${i}`).value;
+  const combined = (t + ' ' + l).toLowerCase();
+  let score = 0;
+  if (t.trim().length > 3) score += 15;
+  if (l.trim().length > 10) score += 10;
+  if (/[\$£€]|[0-9]+[kKmMbB%]|\d{4}|\d+x/.test(combined)) score += 25;
+  else if (/\d/.test(combined)) score += 12;
+  const invWords = ['arr','mrr','revenue','margin','retention','growth','traction','raise','tam','sam','som','valuation','runway','exit'];
+  score += Math.min(25, invWords.filter(w => combined.includes(w)).length * 8);
+  const urgWords = ['lose','cost','broken','manual','waste','slow','expensive','million','billion','fastest','only','unique'];
+  score += Math.min(25, urgWords.filter(w => combined.includes(w)).length * 10);
+  return Math.min(100, Math.max(score, t.trim().length > 3 ? 18 : 5));
+}
+
+function getColour(s) { return s >= 70 ? 'green' : s >= 45 ? 'amber' : 'red'; }
+
+function scoreDeck() {
+  const scores = SLIDES.map((_, i) => scoreSlide(i));
+  const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  const colour = getColour(avg);
+
+  // Overall
+  document.getElementById('score-ring').className = 'score-ring ' + colour;
+  document.getElementById('overall-score').textContent = avg;
+  document.getElementById('overall-score').className = 'score-num ' + colour;
+
+  const labels = { green: 'Investor-Ready Deck', amber: 'Needs Sharpening Before You Pitch', red: 'Not Ready — Fix Before Any Meeting' };
+  const descs = {
+    green: `Your deck scores ${avg}/100. The fundamentals are solid. Now stress-test every claim with someone who knows nothing about your space.`,
+    amber: `Your deck scores ${avg}/100. You have the structure but the specificity is missing. The slides flagged amber or red will cause investors to mentally check out. Fix those first.`,
+    red: `Your deck scores ${avg}/100. This deck will not survive a first meeting. Focus on making your Problem, Solution, and Traction slides bleed with specificity.`
+  };
+
+  document.getElementById('overall-label').textContent = labels[colour];
+  document.getElementById('overall-desc').textContent = descs[colour];
+
+  // Slide results
+  const container = document.getElementById('slides-results');
+  container.innerHTML = '';
+  scores.forEach((score, i) => {
+    const c = getColour(score);
+    const fb = FEEDBACK[i];
+    const text = score >= 70 ? fb.high : score >= 45 ? fb.mid : fb.low;
+    const title = document.getElementById(`t${i}`).value.trim() || SLIDES[i].name;
+    container.innerHTML += `
+      <div class="slide-result ${c}">
+        <div>
+          <div class="slide-result-name">${i + 1}. ${title}</div>
+          <div class="slide-result-feedback">${text}</div>
+        </div>
+        <div class="slide-badge ${c}">${score}</div>
+      </div>`;
+  });
+
+  const panel = document.getElementById('results-panel');
+  panel.className = 'results-panel show';
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+</script>
+</body>
+</html>

@@ -586,8 +586,13 @@ function calculate() {
       const currentBurn = burn - rev;
       if (currentBurn <= 0 && breakEvenMonth === null) breakEvenMonth = i;
       if (currentBurn > 0) remaining -= currentBurn;
-      if (remaining <= 0) { months = i; break; }
+      /* A month the cash covered in full is a month of runway. Exhausting
+         the balance exactly at the end of month i still funded that month,
+         so it counts; only going overdrawn inside month i does not.
+         £6,000 at £1,000 a month is six months, not five. */
+      if (remaining < 0) { months = i; break; }
       months = i + 1;
+      if (remaining === 0) break;
       if (months >= 120) { months = 120; break; }
       rev = rev * (1 + growth / 100);
     }

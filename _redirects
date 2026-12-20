@@ -1,6 +1,6 @@
 /runway              /index.html                                                    200
-/pitch               https://ventureosai-pitch.netlify.app                          200!
-/time-audit          https://ventureosai-timeaudit.netlify.app                      200!
+/pitch               /pitch/index.html                                              200
+/time-audit          /time-audit/index.html                                         200
 /icp                 https://ventureosai-icp.netlify.app                            200!
 /post-gen            https://ventureosai-postgen.netlify.app                        200!
 /email               https://ventureosai-email.netlify.app                          200!
