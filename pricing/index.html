@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Startup Pricing Strategy Builder | VentureOS AI Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg: #f7f9f8;
+    --bg2: #edf2ef;
+    --border: #dce6e0;
+    --text: #0d1f18;
+    --text-muted: #4d6b5a;
+    --text-light: #8aab98;
+    --accent: #0d6640;
+    --accent-dark: #0a5234;
+    --accent-light: #edf7f2;
+    --accent-border: #a8d9bc;
+    --gold: #b45309;
+    --gold-bg: #fffbeb;
+    --gold-border: #fde68a;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--text);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 14px;
+    color: white;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+
+  .logo span { color: #34d399; }
+
+  .free-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #34d399;
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.25);
+    padding: 4px 12px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--accent);
+    padding: 60px 28px 52px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '$';
+    position: absolute;
+    font-family: 'DM Serif Display', serif;
+    font-size: 320px;
+    color: rgba(255,255,255,0.04);
+    right: -40px;
+    top: -60px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.1;
+    color: white;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em { font-style: italic; color: #6ee7b7; }
+
+  .hero p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.72);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Main */
+  .main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Form card */
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 560px) { .form-card { padding: 20px; } }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .field-hint { font-size: 11px; color: var(--text-light); }
+
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  select:focus, input:focus {
+    border-color: var(--accent);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(13,102,64,0.08);
+  }
+
+  input::placeholder { color: var(--text-light); }
+
+  .build-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 16px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(13,102,64,0.28);
+    margin-top: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  .build-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .build-btn:active { transform: translateY(0); }
+
+  /* Results */
+  .results { display: none; animation: fadeUp 0.4s ease; }
+  .results.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Recommendation header */
+  .rec-header {
+    background: var(--accent);
+    border-radius: 16px 16px 0 0;
+    padding: 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rec-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255,255,255,0.15);
+  }
+
+  .rec-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6ee7b7;
+    margin-bottom: 12px;
+  }
+
+  .rec-model {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: white;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .rec-tagline { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+  /* Price band */
+  .price-band {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (max-width: 560px) {
+    .price-band { grid-template-columns: 1fr; padding: 20px; }
+    .rec-header { padding: 24px; }
+  }
+
+  .price-tile {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .price-tile-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+
+  .price-tile-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-tile-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* Sections */
+  .rec-body {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 20px;
+  }
+
+  .rec-section {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rec-section:last-child { border-bottom: none; }
+
+  @media (max-width: 560px) { .rec-section { padding: 18px 20px; } }
+
+  .rec-section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .rec-section-body { font-size: 14px; color: var(--text); line-height: 1.7; }
+
+  /* Packaging tiers */
+  .tiers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 560px) { .tiers-grid { grid-template-columns: 1fr; } }
+
+  .tier-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--bg);
+  }
+
+  .tier-card.highlight {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .tier-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .tier-card.highlight .tier-name { color: var(--accent); }
+
+  .tier-price {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+
+  .tier-features { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+  /* Objections */
+  .objection-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .objection-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .obj-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .obj-icon { color: var(--gold); flex-shrink: 0; }
+  .obj-a { font-size: 13px; color: var(--text-muted); line-height: 1.6; padding-left: 20px; }
+
+  /* Footer */
+  .footer {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 24px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-brand { font-size: 13px; color: var(--text-muted); }
+  .footer-brand strong { color: var(--accent); }
+  .footer-link { font-size: 13px; font-weight: 600; color: var(--text-muted); text-decoration: none; }
+  .footer-link:hover { color: var(--accent); }
+  .built-by { font-size: 11px; color: var(--text-light); text-align: center; padding: 8px 24px 32px; max-width: 760px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="https://ventureosai.com" class="logo" target="_blank">VENTURE<span>OS</span>_AI / TOOLS</a>
+  <div class="free-badge">FREE // NO LOGIN</div>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">💰 Pricing Strategy Builder</div>
+  <h1>Stop pricing on<br/><em>gut feel.</em><br/>Start pricing on strategy.</h1>
+  <p>Answer 7 questions about your product and market. Get a complete pricing model, price point range, packaging structure, and objection responses — in 60 seconds.</p>
+</div>
+
+<div class="main">
+  <div class="form-card">
+    <div class="card-title">// Your Product & Market</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Product Type</label>
+        <select id="product-type">
+          <option value="">Select type...</option>
+          <option>SaaS / Software subscription</option>
+          <option>Marketplace / Platform</option>
+          <option>API / Developer tool</option>
+          <option>Physical product</option>
+          <option>Service / Consulting</option>
+          <option>Digital content / Course</option>
+          <option>Mobile app</option>
+          <option>AI-powered tool</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Customer Segment</label>
+        <select id="customer-segment">
+          <option value="">Select segment...</option>
+          <option>B2B — Enterprise (500+ employees)</option>
+          <option>B2B — Mid-market (50–500 employees)</option>
+          <option>B2B — SMB (under 50 employees)</option>
+          <option>B2B — Startups</option>
+          <option>B2C — Professionals</option>
+          <option>B2C — Consumers (mass market)</option>
+          <option>B2G — Government / Public sector</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Growth Stage</label>
+        <select id="stage">
+          <option value="">Select stage...</option>
+          <option>Pre-revenue — validating</option>
+          <option>Early revenue — under $10k a month</option>
+          <option>Growth — $10k–$100k a month</option>
+          <option>Scale — $100k+ a month</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Competitor Price Range</label>
+        <select id="competitor-price">
+          <option value="">Select range...</option>
+          <option>Free only — no paid alternatives</option>
+          <option>Under $20/mo</option>
+          <option>$20–$100/mo</option>
+          <option>$100–$500/mo</option>
+          <option>$500–$2,000/mo</option>
+          <option>$2,000+/mo or custom</option>
+          <option>No direct competitors</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Primary Value Delivered</label>
+        <div class="field-hint">What specific, measurable outcome does your product create for customers?</div>
+        <input type="text" id="value" placeholder="e.g. Saves sales teams 5 hours/week of manual CRM data entry"/>
+      </div>
+      <div class="field">
+        <label>Willingness to Pay Signal</label>
+        <select id="wtp">
+          <option value="">Select signal...</option>
+          <option>Strong — customers ask about pricing first</option>
+          <option>Moderate — customers pay but negotiate</option>
+          <option>Weak — customers hesitate or ask for discounts</option>
+          <option>Unknown — not yet tested</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Primary Differentiator</label>
+        <select id="differentiator">
+          <option value="">Select differentiator...</option>
+          <option>Speed — faster than alternatives</option>
+          <option>Cost — cheaper than alternatives</option>
+          <option>Quality — better outcomes than alternatives</option>
+          <option>Integration — fits existing workflow better</option>
+          <option>AI / Automation — removes manual work entirely</option>
+          <option>Niche focus — built specifically for this segment</option>
+          <option>First mover — no real alternatives exist</option>
+        </select>
+      </div>
+    </div>
+    <button class="build-btn" onclick="buildPricing()">Build My Pricing Strategy →</button>
+  </div>
+
+  <div class="results" id="results">
+    <div class="rec-header" id="rec-header">
+      <div class="rec-label">// Recommended Pricing Model</div>
+      <div class="rec-model" id="rec-model">—</div>
+      <div class="rec-tagline" id="rec-tagline">—</div>
+    </div>
+    <div class="price-band" id="price-band"></div>
+    <div class="rec-body">
+      <div class="rec-section">
+        <div class="rec-section-title">// Why This Model</div>
+        <div class="rec-section-body" id="why-body">—</div>
+      </div>
+      <div class="rec-section">
+        <div class="rec-section-title">// Recommended Packaging</div>
+        <div class="tiers-grid" id="tiers-grid"></div>
+      </div>
+      <div class="rec-section">
+        <div class="rec-section-title">// Pricing Objection Responses</div>
+        <div id="objections-body"></div>
+      </div>
+      <div class="rec-section">
+        <div class="rec-section-title">// Investor Framing</div>
+        <div class="rec-section-body" id="investor-body">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-brand">Powered by <strong>VentureOS AI</strong> · Built by Sceamdo</div>
+  <a href="https://ventureosai.com" class="footer-link" target="_blank">ventureosai.com →</a>
+</div>
+<div class="built-by">Mohammad Bukkar | Economic Systems Architect & Founder — Sceamdo · VentureOS AI · Bukkar Ltd</div>
+
+<script>
+const MODELS = {
+  saas_subscription: {
+    b2b_enterprise: { model: 'Annual Contract + Tiered Seats', tagline: 'Enterprise buyers expect annual commitments with seat-based scaling. Monthly billing signals immaturity at this level.', low: '$2,000', mid: '$5,000', high: '$15,000+', period: '/year' },
+    b2b_midmarket: { model: 'Monthly Subscription — Tiered by Usage', tagline: 'Mid-market buyers want predictability. Tiered plans let them self-select while you capture expansion revenue automatically.', low: '$299', mid: '$599', high: '$999', period: '/month' },
+    b2b_smb: { model: 'Flat Monthly Subscription', tagline: 'SMBs need simplicity. One clear price eliminates friction and reduces the sales cycle from weeks to minutes.', low: '$49', mid: '$99', high: '$199', period: '/month' },
+    b2b_startups: { model: 'Freemium → Paid Conversion', tagline: 'Founders adopt free, then upgrade when the value is proven. Build a generous free tier and a compelling paid trigger.', low: 'Free', mid: '$29', high: '$79', period: '/month' },
+    default: { model: 'Monthly Subscription — Tiered', tagline: 'Subscription pricing aligns your revenue with ongoing customer value delivery.', low: '$49', mid: '$149', high: '$499', period: '/month' }
+  },
+  api: {
+    default: { model: 'Usage-Based Pricing', tagline: 'API products should charge per call, per token, or per outcome. Customers pay for what they use — no commitment friction.', low: '$0.001', mid: '$0.01', high: '$0.10', period: '/call' }
+  },
+  marketplace: {
+    default: { model: 'Transaction Commission + Subscription', tagline: 'Take a % of each transaction for scale, plus a subscription fee for platform access. This creates two revenue streams that compound.', low: '5%', mid: '10–15%', high: '20%+', period: 'per transaction' }
+  },
+  service: {
+    b2b_enterprise: { model: 'Retainer + Project-Based', tagline: 'Enterprise clients need predictable engagement. A monthly retainer for ongoing work plus project fees for defined deliverables.', low: '$5,000', mid: '$15,000', high: '$50,000+', period: '/month retainer' },
+    default: { model: 'Value-Based Project Pricing', tagline: 'Price to the outcome you deliver, not the hours you spend. Charge based on the value created, not the cost incurred.', low: '$2,500', mid: '$7,500', high: '$25,000', period: '/project' }
+  },
+  /* Physical goods are priced off unit cost, not off a monthly figure this
+     tool cannot know. Multiples of landed cost are the answer a maker can
+     actually use: landed cost is everything to get one unit into your hand
+     — materials, labour, packaging, freight and duty. */
+  physical: {
+    b2c: { model: 'Direct-to-Consumer Margin on Landed Cost', tagline: 'Selling direct, you keep the whole margin but carry the whole cost of finding the customer. Price at a multiple of landed cost — everything to get one unit into your hand, including packaging and freight — not of materials alone.', low: '2.2\u00d7 landed cost', mid: '3\u00d7 landed cost', high: '4\u00d7+ landed cost', period: 'retail price per unit' },
+    b2b_smb: { model: 'Wholesale Price with a Recommended Retail Price', tagline: 'Selling through shops, you set two prices. Wholesale around twice landed cost, and a recommended retail around twice wholesale, so the retailer has the margin to stock you. Work backwards from what the shelf will bear.', low: '1.8\u00d7 landed cost wholesale', mid: '2\u00d7 landed cost wholesale', high: '2.5\u00d7 landed cost wholesale', period: 'wholesale per unit' },
+    default: { model: 'Margin on Landed Cost', tagline: 'Start from what one unit truly costs you landed \u2014 materials, labour, packaging, freight and duty \u2014 and price as a multiple of it. Under about 2.2\u00d7 there is rarely enough left for returns, breakages and the cost of finding the customer.', low: '2.2\u00d7 landed cost', mid: '3\u00d7 landed cost', high: '4\u00d7+ landed cost', period: 'price per unit' }
+  },
+  /* Content costs the same to deliver to one buyer as to a thousand. What
+     is actually being priced is access to the person who made it. */
+  content: {
+    b2b_enterprise: { model: 'Per-Seat Team Licence', tagline: 'Organisations buy access for a group and renew annually. Price per seat with volume breaks, and keep a separate figure for running it as a private cohort for one employer.', low: '$199 /seat', mid: '$399 /seat', high: '$5,000+ private cohort', period: '/year' },
+    default: { model: 'One-Time Purchase, Tiered by Access to You', tagline: 'The material costs the same to deliver to one buyer as to a thousand, so do not price the material \u2014 price your time. Self-paced is the floor, support is the middle, and a live cohort with a cap on places is the top.', low: '$49 self-paced', mid: '$199 with support', high: '$699 live cohort', period: 'one-time' }
+  },
+  /* The store's commission is the input most people forget, and it is the
+     difference between a viable price and a loss. */
+  app: {
+    default: { model: 'Free to Install, Paid to Upgrade', tagline: 'Almost nobody pays to download any more. Make it free, make the upgrade worth paying for, and price it knowing the app stores take 15\u201330% of everything \u2014 so a $4.99 subscription nets you nearer $4.24, and under $3.50 once you are over the small-business threshold.', low: 'Free', mid: '$4.99 /month', high: '$39.99 /year', period: 'after store commission' }
+  },
+  default: {
+    default: { model: 'Tiered Subscription', tagline: 'Tiered pricing lets customers self-select their level of commitment while maximising your revenue per customer over time.', low: '$49', mid: '$149', high: '$499', period: '/month' }
+  }
+};
+
+const TIERS = {
+  subscription: [
+    { name: 'Starter', price: '', features: 'Core features only\nUp to 3 users\nEmail support\nMonthly billing' },
+    { name: 'Growth', price: '', features: 'All Starter features\nUnlimited users\nPriority support\nAPI access', highlight: true },
+    { name: 'Scale', price: '', features: 'All Growth features\nCustom integrations\nDedicated CSM\nAnnual billing discount' }
+  ],
+  usage: [
+    { name: 'Free', price: 'Free', features: '1,000 calls/month\nBasic features\nCommunity support' },
+    { name: 'Pro', price: '', features: '100,000 calls/month\nFull feature access\nEmail support\nSLA guarantee', highlight: true },
+    { name: 'Enterprise', price: 'Custom', features: 'Unlimited calls\nPriority support\nCustom SLA\nDedicated infrastructure' }
+  ],
+  project: [
+    { name: 'Essentials', price: '', features: 'Defined scope\n2 revision rounds\n14-day delivery\nEmail handover' },
+    { name: 'Standard', price: '', features: 'Full project scope\n4 revision rounds\n30-day delivery\nDocumented handover', highlight: true },
+    { name: 'Premium', price: 'Custom', features: 'Complex scope\nUnlimited revisions\nFlexible timeline\nOngoing support' }
+  ],
+  /* A maker sells units, bundles and cases \u2014 not Starter, Growth and
+     Scale, and certainly not API access. */
+  goods: [
+    { name: 'Single unit', price: '', features: 'One item, full margin\nSold direct to the customer\nYou carry postage and returns\nHighest margin, smallest order' },
+    { name: 'Bundle or multi-pack', price: '', features: 'Two to four items together\nRaises the order value\nPostage spread across more units\nThe easiest margin to win', highlight: true },
+    { name: 'Wholesale case', price: '', features: 'Case quantities to shops\nLower margin, far larger orders\nLeave the retailer room to double it\nPayment terms, not instant settlement' }
+  ],
+  content: [
+    { name: 'Self-paced', price: '', features: 'The material, on demand\nNo access to you\nUnlimited buyers, no extra cost\nThe price floor' },
+    { name: 'With support', price: '', features: 'The material, plus a way to ask\nQ&A or office hours\nCapped so it stays answerable\nWhere most buyers land', highlight: true },
+    { name: 'Live cohort', price: '', features: 'Taught live to a fixed group\nStrict cap on places\nFeedback on their own work\nSells out rather than scales' }
+  ],
+  app: [
+    { name: 'Free', price: 'Free', features: 'Enough to be genuinely useful\nNo card, no trial clock\nThis is your marketing\nUpgrade prompt at the moment of value' },
+    { name: 'Pro', price: '', features: 'The feature people came for\nMonthly or yearly\nYearly at roughly ten months\u2019 price\nStore keeps 15\u201330%', highlight: true },
+    { name: 'Lifetime', price: '', features: 'One payment, no renewal\nCash now against revenue later\nUse sparingly, and early\nHard to withdraw once offered' }
+  ]
+};
+
+const OBJECTIONS = [
+  { q: '"Your price is too high."', a: 'Our pricing reflects the outcome we deliver, not the feature list. If we save you [X hours/week or $X/month], the ROI is [X]x within [timeframe]. Would you like me to walk through the calculation for your specific use case?' },
+  { q: '"We can build this ourselves."', a: 'Absolutely — and if you have a team with the time and expertise to build, maintain, and iterate on this, that may make sense. Most of our customers tried that first. They found the ongoing cost of internal ownership exceeded our annual fee within 6 months.' },
+  { q: '"Can we start with a lower tier and upgrade later?"', a: 'Yes — that is exactly how our pricing is designed. Start at the level that makes sense today and expand as you see the value. Most customers upgrade within 90 days without any prompting from us.' }
+];
+
+function getModel(productType, segment) {
+  /* Every type the form offers has to appear here. Three of them did not —
+   Physical product, Digital content / Course and Mobile app — so all three
+   fell through to the default, which is a monthly software subscription.
+   A soap maker was told to charge $49 a month and to offer API access on
+   the middle tier. Fixed 27 December 2026. */
+  const typeMap = {
+    'SaaS / Software subscription': 'saas_subscription',
+    'API / Developer tool': 'api',
+    'Marketplace / Platform': 'marketplace',
+    'Service / Consulting': 'service',
+    'AI-powered tool': 'saas_subscription',
+    'Physical product': 'physical',
+    'Digital content / Course': 'content',
+    'Mobile app': 'app'
+  };
+
+  const segMap = {
+    'B2B — Enterprise (500+ employees)': 'b2b_enterprise',
+    'B2B — Mid-market (50–500 employees)': 'b2b_midmarket',
+    'B2B — SMB (under 50 employees)': 'b2b_smb',
+    'B2B — Startups': 'b2b_startups'
+  };
+
+  const typeKey = typeMap[productType] || 'default';
+  const segKey = segMap[segment] || 'default';
+
+  const typeModels = MODELS[typeKey] || MODELS.default;
+  return typeModels[segKey] || typeModels.default || MODELS.default.default;
+}
+
+function buildPricing() {
+  const productType = document.getElementById('product-type').value;
+  const segment = document.getElementById('customer-segment').value;
+  const stage = document.getElementById('stage').value;
+  const competitorPrice = document.getElementById('competitor-price').value;
+  const value = document.getElementById('value').value.trim();
+  const wtp = document.getElementById('wtp').value;
+  const differentiator = document.getElementById('differentiator').value;
+
+  if (!productType || !segment || !value) {
+    alert('Please fill in Product Type, Customer Segment, and Primary Value Delivered to continue.');
+    return;
+  }
+
+  const rec = getModel(productType, segment);
+
+  // Render header
+  document.getElementById('rec-model').textContent = rec.model;
+  document.getElementById('rec-tagline').textContent = rec.tagline;
+
+  // Price band
+  const isUsage = productType === 'API / Developer tool';
+  const isMarket = productType === 'Marketplace / Platform';
+  document.getElementById('price-band').innerHTML = `
+    <div class="price-tile">
+      <div class="price-tile-label">Entry Point</div>
+      <div class="price-tile-value">${rec.low}</div>
+      <div class="price-tile-sub">${rec.period}</div>
+    </div>
+    <div class="price-tile">
+      <div class="price-tile-label">Sweet Spot</div>
+      <div class="price-tile-value">${rec.mid}</div>
+      <div class="price-tile-sub">${rec.period}</div>
+    </div>
+    <div class="price-tile">
+      <div class="price-tile-label">Premium Tier</div>
+      <div class="price-tile-value">${rec.high}</div>
+      <div class="price-tile-sub">${rec.period}</div>
+    </div>`;
+
+  // Why this model
+  const stageNote = stage === 'Pre-revenue — validating' ? ' At your current stage, start at the entry point and raise prices as you validate demand — most founders underprice early and it costs them credibility with investors.' :
+    stage === 'Early revenue — under $10k a month' ? ' At your stage, resist the urge to discount. Every discount you give becomes a pricing anchor. Hold the line and document why customers pay what they pay.' :
+    stage === 'Growth — $10k–$100k a month' ? ' At your stage, begin moving upmarket. Your data justifies higher prices than when you started. Review your pricing every 6 months.' : ' At your scale, annual contracts and enterprise packaging are your highest-leverage pricing moves.';
+
+  const wtpNote = wtp === 'Weak — customers hesitate or ask for discounts' ? ' Your willingness-to-pay signal is weak — this usually means your value communication needs work before your pricing does. Customers who understand the ROI rarely negotiate on price.' :
+    wtp === 'Strong — customers ask about pricing first' ? ' Strong willingness-to-pay signal — you almost certainly have room to charge more than you currently do.' : '';
+
+  document.getElementById('why-body').textContent = `${rec.model} is the optimal structure for a ${productType.toLowerCase()} serving ${segment.toLowerCase()} buyers. Your primary differentiator — ${differentiator || 'product value'} — justifies premium positioning against competitors pricing at ${competitorPrice || 'market rate'}.${stageNote}${wtpNote}`;
+
+  // Packaging tiers
+  /* The tier set follows the product, not the default. Before this, a
+     physical product, a course and an app were all shown software
+     subscription tiers. */
+  const TIER_FOR = {
+    'Service / Consulting': 'project',
+    'Physical product': 'goods',
+    'Digital content / Course': 'content',
+    'Mobile app': 'app'
+  };
+  const tierType = isUsage ? 'usage' : (TIER_FOR[productType] || 'subscription');
+  const tiers = TIERS[tierType];
+  const prices = [rec.low, rec.mid, rec.high];
+
+  document.getElementById('tiers-grid').innerHTML = tiers.map((t, i) => `
+    <div class="tier-card ${t.highlight ? 'highlight' : ''}">
+      <div class="tier-name">${t.highlight ? '★ ' : ''}${t.name}</div>
+      <div class="tier-price">${t.price || prices[i]}<span style="font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text-muted)"> ${t.price ? '' : rec.period}</span></div>
+      <div class="tier-features">${t.features.split('\n').map(f => '✓ ' + f).join('<br/>')}</div>
+    </div>`).join('');
+
+  // Objections
+  document.getElementById('objections-body').innerHTML = OBJECTIONS.map(o => `
+    <div class="objection-item">
+      <div class="obj-q"><span class="obj-icon">💬</span>${o.q}</div>
+      <div class="obj-a">${o.a}</div>
+    </div>`).join('');
+
+  // Investor framing
+  document.getElementById('investor-body').textContent = `Frame your pricing to investors as follows: "We use ${rec.model} with an entry point of ${rec.low} ${rec.period} and an average contract value of ${rec.mid} ${rec.period}. Our pricing is anchored to the value we deliver — ${value} — which creates a clear ROI case for every customer. As we move upmarket, ACV expansion is our primary growth lever."`;
+
+  const results = document.getElementById('results');
+  results.className = 'results show';
+  setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+</script>
+</body>
+</html>

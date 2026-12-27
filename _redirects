@@ -8,7 +8,7 @@
 /churn               https://ventureosai-churn.netlify.app                          200!
 /biz-plan            https://ventureosai-bizplan.netlify.app                        200!
 /hire                https://ventureosai-hire.netlify.app                           200!
-/pricing             https://ventureosai-pricing.netlify.app                        200!
+/pricing             /pricing/index.html                                            200
 /unit-econ           https://ventureosai-unitec.netlify.app                         200!
 /idea-validator      https://ventureosai-business-idea-validator.netlify.app        200!
 /ecosystem           https://ventureosai-ecosystem-benchmarker.netlify.app          200!
@@ -30,7 +30,6 @@
 /sme-repricing       https://ventureosai-sme-repricing.netlify.app                 200!
 /graduate-enterprise https://ventureosai-graduate-enterprise.netlify.app           200!
 /sme-launch-pack     https://ventureosai-sme-launch-pack.netlify.app               200!
-/pricing             https://ventureosai-pricing.netlify.app                        200!
 /hire                https://ventureosai-hire.netlify.app                           200!
 /cohort-readiness     https://ventureosai-cohort-readiness.netlify.app          200!
 /checkout-builder    https://bukkar-checkout-builder.netlify.app                   200!
